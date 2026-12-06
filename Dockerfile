@@ -46,14 +46,19 @@ ENV AIRFLOW_VERSION=3.1.3
 ENV PYTHON_VERSION=3.13
 ENV CONSTRAINT_URL="https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-no-providers-${PYTHON_VERSION}.txt"
 
-RUN uv venv /home/airflow/.venv
-RUN uv pip install "apache-airflow==${AIRFLOW_VERSION}" --constraint "${CONSTRAINT_URL}"
-RUN uv pip install pyspark==4.0.1 'pyspark[sql]==4.0.1'
-RUN uv pip install ruff
-RUN uv pip install jupyterlab
-RUN uv pip install dbt dbt-core dbt-spark[session]
-RUN uv pip install duckdb
-RUN uv pip install plotly
+ENV UV_HTTP_TIMEOUT=300
+RUN python3 -m venv /home/airflow/.venv
+RUN /home/airflow/.venv/bin/pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" --constraint "${CONSTRAINT_URL}"
+RUN /home/airflow/.venv/bin/pip install --no-cache-dir pyspark==4.0.1 'pyspark[sql]==4.0.1' ruff
+
+#RUN uv pip install jupyterlab
+#RUN uv pip install dbt dbt-core dbt-spark[session]
+#RUN uv pip install duckdb
+#RUN uv pip install plotly
+RUN /home/airflow/.venv/bin/pip install --no-cache-dir jupyterlab
+RUN /home/airflow/.venv/bin/pip install --no-cache-dir dbt dbt-core dbt-spark[session]
+RUN /home/airflow/.venv/bin/pip install --no-cache-dir duckdb
+RUN /home/airflow/.venv/bin/pip install --no-cache-dir plotly
 
 # Copy IPython startup scripts
 COPY ./ipython_scripts/startup/ /root/.ipython/profile_default/startup/
